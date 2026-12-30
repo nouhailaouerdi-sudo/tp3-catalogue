@@ -40,3 +40,10 @@ Ce projet permet de mettre en pratique les concepts fondamentaux de Vue.js 3 :
 2. Ouvrir le dossier du projet.
 3. Ouvrir le fichier index.html dans un navigateur web.
 4. Une connexion Internet est nécessaire pour charger Vue.js depuis le CDN.
+## Structure du projet
+
+tp3-catalogue/
+│
+├── index.html
+├── style.css
+└── README.md
