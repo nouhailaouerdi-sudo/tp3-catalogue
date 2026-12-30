@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini catalogue</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/vue@3"></script>
+</head>
+
+<body>
+  <main id="app">
+
+    <h1>{{ titre }}</h1>
+
+    <!-- Recherche et filtres -->
+    <div class="filtres">
+      <input
+        v-model="recherche"
+        type="search"
+        placeholder="Rechercher"
+        aria-label="Rechercher"
+      >
+
+      <select v-model="categorie" aria-label="Catégorie">
+        <option value="toutes">Toutes les catégories</option>
+        <option value="Informatique">Informatique</option>
+        <option value="Audio">Audio</option>
+        <option value="Accessoires">Accessoires</option>
+      </select>
+
+      <label>
+        <input v-model="enStock" type="checkbox">
+        En stock uniquement
+      </label>
+
+      <select v-model="tri" aria-label="Trier par">
+        <option value="nom">Trier par nom</option>
+        <option value="prix">Trier par prix</option>
+      </select>
+
+      <button @click="reinitialiser">Réinitialiser</button>
+    </div>
+
+    <p>
+      {{ produitsFiltres.length }} produit(s)
+      sur {{ produits.length }}
+    </p>
+
+    <!-- Liste des produits -->
+    <div class="grille">
+      <article
+        v-for="p in produitsFiltres"
+        :key="p.id"
+        class="carte"
+        :class="{ rupture: p.stock === 0 }"
+      >
+        <h2>{{ p.nom }}</h2>
+        <p>{{ p.categorie }}</p>
+        <p class="prix">{{ p.prix }} DH</p>
+
+        <p v-if="p.stock > 0">
+          En stock : {{ p.stock }}
+        </p>
+
+        <p v-else>Rupture de stock</p>
+
+        <button
+          :disabled="p.stock === 0"
+          @click="ajouter(p)"
+        >
+          Ajouter au panier
+        </button>
+      </article>
+    </div>
+
+    <p v-if="produitsFiltres.length === 0">
+      Aucun produit ne correspond à ces filtres.
+    </p>
+
+    <!-- Panier -->
+    <section class="panier">
+      <h2>Panier : {{ panier.length }} article(s)</h2>
+
+      <p>Total : {{ total }} DH</p>
+
+      <p v-show="total >= 1000">
+        Livraison gratuite !
+      </p>
+
+      <button @click="vider">
+        Vider le panier
+      </button>
+    </section>
+
+  </main>
+
+  <script>
+    Vue.createApp({
+
+      data() {
+        return {
+          titre: 'Mini catalogue',
+
+          produits: [
+            { id: 1, nom: 'Clavier mécanique', categorie: 'Informatique', prix: 450, stock: 12 },
+            { id: 2, nom: 'Casque audio', categorie: 'Audio', prix: 600, stock: 0 },
+            { id: 3, nom: 'Souris sans fil', categorie: 'Informatique', prix: 150, stock: 20 },
+            { id: 4, nom: 'Enceinte Bluetooth', categorie: 'Audio', prix: 350, stock: 8 },
+            { id: 5, nom: 'Support ordinateur', categorie: 'Accessoires', prix: 120, stock: 0 },
+            { id: 6, nom: 'Webcam HD', categorie: 'Informatique', prix: 280, stock: 15 },
+            { id: 7, nom: 'Écouteurs sans fil', categorie: 'Audio', prix: 220, stock: 10 },
+            { id: 8, nom: 'Tapis de souris', categorie: 'Accessoires', prix: 50, stock: 30 },
+            { id: 9, nom: 'Hub USB', categorie: 'Accessoires', prix: 180, stock: 5 }
+          ],
+
+          recherche: '',
+          categorie: 'toutes',
+          enStock: false,
+          tri: 'nom',
+          panier: []
+        };
+      },
+
+      computed: {
+        produitsFiltres() {
+          const texte = this.recherche.trim().toLowerCase();
+
+          const liste = this.produits.filter((p) =>
+            p.nom.toLowerCase().includes(texte)
+            &&
+            (this.categorie === 'toutes' || p.categorie === this.categorie)
+            &&
+            (!this.enStock || p.stock > 0)
+          );
+
+          if (this.tri === 'prix') {
+            return liste.sort((a, b) => a.prix - b.prix);
+          }
+
+          return liste.sort((a, b) => a.nom.localeCompare(b.nom));
+        },
+
+        total() {
+          return this.panier.reduce(
+            (somme, p) => somme + p.prix,
+            0
+          );
+        }
+      },
+
+      methods: {
+        reinitialiser() {
+          this.recherche = '';
+          this.categorie = 'toutes';
+          this.enStock = false;
+          this.tri = 'nom';
+        },
+
+        ajouter(p) {
+          p.stock--;
+          this.panier.push(p);
+        },
+
+        vider() {
+          for (const p of this.panier) {
+            p.stock++;
+          }
+
+          this.panier = [];
+        }
+      }
+
+    }).mount('#app');
+  </script>
+
+</body>
+</html>
