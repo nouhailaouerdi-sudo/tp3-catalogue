@@ -25,3 +25,12 @@ Nouhaila Ouerdi
 - Vidage du panier.
 - Gestion automatique du stock.
 - Livraison gratuite à partir de 1000 DH.
+## Objectif du projet
+
+Ce projet permet de mettre en pratique les concepts fondamentaux de Vue.js 3 :
+- La directive v-for.
+- La directive v-if et v-else.
+- La directive v-model.
+- Les propriétés computed.
+- Les méthodes methods.
+- La gestion des événements.
